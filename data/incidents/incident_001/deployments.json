@@ -1,0 +1,35 @@
+{
+  "namespace": "production",
+  "deployments": [
+    {
+      "deployment_id": "dep-4809",
+      "service": "payment-api",
+      "version_from": "2.13.2",
+      "version_to": "2.14.0",
+      "deployed_at": "2026-11-10T09:14:52Z",
+      "deployed_by": "ci/release-pipeline",
+      "summary": "feat(refunds): partial refund endpoint",
+      "rollout_status": "complete"
+    },
+    {
+      "deployment_id": "dep-4816",
+      "service": "payment-api",
+      "version_from": "2.14.0",
+      "version_to": "2.14.1",
+      "deployed_at": "2026-11-12T13:58:12Z",
+      "deployed_by": "ci/release-pipeline",
+      "summary": "fix(logging): emit trace_id; chore(config): apply platform env naming convention",
+      "rollout_status": "progressing (1 of 3 updated replicas, 0 available)"
+    },
+    {
+      "deployment_id": "dep-4817",
+      "service": "notification-service",
+      "version_from": "1.8.3",
+      "version_to": "1.8.4",
+      "deployed_at": "2026-11-12T14:09:40Z",
+      "deployed_by": "ci/release-pipeline",
+      "summary": "perf(smtp): larger connection pool",
+      "rollout_status": "complete"
+    }
+  ]
+}

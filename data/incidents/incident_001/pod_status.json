@@ -1,0 +1,90 @@
+{
+  "captured_at": "2026-11-12T14:12:30Z",
+  "namespace": "production",
+  "pods": [
+    {
+      "pod_name": "payment-api-5b7c9d6f48-hx4tn",
+      "service": "payment-api",
+      "replica_set": "payment-api-5b7c9d6f48",
+      "node": "worker-a-2",
+      "image": "registry.example.com/payments/payment-api:2.14.0",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-10T09:15:02Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": ["configmap/payment-api-config", "secret/payment-api-secrets"],
+      "resources": {
+        "requests": { "cpu": "250m", "memory": "256Mi" },
+        "limits": { "cpu": "500m", "memory": "512Mi" }
+      }
+    },
+    {
+      "pod_name": "payment-api-5b7c9d6f48-m9wzk",
+      "service": "payment-api",
+      "replica_set": "payment-api-5b7c9d6f48",
+      "node": "worker-b-1",
+      "image": "registry.example.com/payments/payment-api:2.14.0",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-10T09:15:44Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": ["configmap/payment-api-config", "secret/payment-api-secrets"],
+      "resources": {
+        "requests": { "cpu": "250m", "memory": "256Mi" },
+        "limits": { "cpu": "500m", "memory": "512Mi" }
+      }
+    },
+    {
+      "pod_name": "payment-api-5b7c9d6f48-t2vqc",
+      "service": "payment-api",
+      "replica_set": "payment-api-5b7c9d6f48",
+      "node": "worker-c-1",
+      "image": "registry.example.com/payments/payment-api:2.14.0",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-10T09:16:27Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": ["configmap/payment-api-config", "secret/payment-api-secrets"],
+      "resources": {
+        "requests": { "cpu": "250m", "memory": "256Mi" },
+        "limits": { "cpu": "500m", "memory": "512Mi" }
+      }
+    },
+    {
+      "pod_name": "payment-api-7d89f6c5b4-q8x2m",
+      "service": "payment-api",
+      "replica_set": "payment-api-7d89f6c5b4",
+      "node": "worker-b-3",
+      "image": "registry.example.com/payments/payment-api:2.14.1",
+      "phase": "Running",
+      "status": "CrashLoopBackOff",
+      "ready": false,
+      "restart_count": 6,
+      "created_at": "2026-11-12T13:58:14Z",
+      "waiting": {
+        "reason": "CrashLoopBackOff",
+        "message": "back-off 5m0s restarting failed container=payment-api pod=payment-api-7d89f6c5b4-q8x2m_production(3f1c0a5e-8d42-4b7a-9c61-2e5d7a90b113)"
+      },
+      "last_termination": {
+        "reason": "Error",
+        "exit_code": 1,
+        "started_at": "2026-11-12T14:08:43Z",
+        "finished_at": "2026-11-12T14:08:44Z"
+      },
+      "env_from": ["configmap/payment-api-config", "secret/payment-api-secrets"],
+      "resources": {
+        "requests": { "cpu": "250m", "memory": "256Mi" },
+        "limits": { "cpu": "500m", "memory": "512Mi" }
+      }
+    }
+  ]
+}

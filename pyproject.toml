@@ -1,0 +1,25 @@
+[project]
+name = "incidentflow"
+version = "0.1.0"
+description = "Multi-agent AI system that investigates simulated Kubernetes incidents"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "fastapi>=0.163.1",
+    "httpx>=0.28.1",
+    "langchain-mcp-adapters>=0.3.2",
+    "langgraph>=1.2.22",
+    "mcp[cli]>=1.30.0",
+    "pydantic>=2.14.3",
+    "python-dotenv>=1.2.4",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]

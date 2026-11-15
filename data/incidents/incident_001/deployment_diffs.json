@@ -1,0 +1,88 @@
+{
+  "diffs": [
+    {
+      "deployment_id": "dep-4809",
+      "service": "payment-api",
+      "commits": [
+        { "repo": "payments/payment-api", "sha": "4be1d07", "message": "feat(refunds): partial refund endpoint" }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/payment-api",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/payments/payment-api:2.13.2",
+          "new": "registry.example.com/payments/payment-api:2.14.0"
+        },
+        {
+          "resource": "deployment/payment-api",
+          "field": "spec.template.spec.containers[0].resources.requests.cpu",
+          "change": "modified",
+          "old": "200m",
+          "new": "250m"
+        }
+      ]
+    },
+    {
+      "deployment_id": "dep-4816",
+      "service": "payment-api",
+      "commits": [
+        { "repo": "payments/payment-api", "sha": "9f3c2ab", "message": "fix(logging): emit trace_id instead of traceId" },
+        { "repo": "platform/deploy-config", "sha": "e17a5d4", "message": "chore(config): apply platform env naming convention" }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/payment-api",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/payments/payment-api:2.14.0",
+          "new": "registry.example.com/payments/payment-api:2.14.1"
+        },
+        {
+          "resource": "deployment/payment-api",
+          "field": "spec.template.metadata.annotations.checksum/config",
+          "change": "modified",
+          "old": "a41f09c2",
+          "new": "c07e6b1d"
+        },
+        {
+          "resource": "configmap/payment-api-config",
+          "field": "data.PSP_API_URL",
+          "change": "removed",
+          "old": "https://api.psp-gateway.example/v2",
+          "new": null
+        },
+        {
+          "resource": "configmap/payment-api-config",
+          "field": "data.PAYMENT_PROVIDER_URL",
+          "change": "added",
+          "old": null,
+          "new": "https://api.psp-gateway.example/v2"
+        }
+      ]
+    },
+    {
+      "deployment_id": "dep-4817",
+      "service": "notification-service",
+      "commits": [
+        { "repo": "platform/notification-service", "sha": "2c8d4f1", "message": "perf(smtp): larger connection pool" }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/notification-service",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/platform/notification-service:1.8.3",
+          "new": "registry.example.com/platform/notification-service:1.8.4"
+        },
+        {
+          "resource": "configmap/notification-service-config",
+          "field": "data.SMTP_POOL_SIZE",
+          "change": "modified",
+          "old": "5",
+          "new": "10"
+        }
+      ]
+    }
+  ]
+}

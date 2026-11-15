@@ -1,0 +1,9 @@
+{
+  "incident_id": "INC-001",
+  "service": "payment-api",
+  "namespace": "production",
+  "pod": "payment-api-7d89f6c5b4-q8x2m",
+  "alert": "CrashLoopBackOff",
+  "severity": "critical",
+  "fired_at": "2026-11-12T14:12:30Z"
+}

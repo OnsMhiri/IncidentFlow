@@ -1,0 +1,68 @@
+{
+  "incident_id": "INC-001",
+  "scenario": "Missing ConfigMap key",
+  "root_cause": {
+    "category": "configuration",
+    "summary": "Release dep-4816 renamed the ConfigMap key PSP_API_URL to PAYMENT_PROVIDER_URL, but payment-api 2.14.1 still reads PSP_API_URL. New pods exit at startup because the variable is not set.",
+    "culprit_deployment_id": "dep-4816",
+    "culprit_change": "configmap/payment-api-config data.PSP_API_URL removed"
+  },
+  "impact": "Rollout of 2.14.1 is stalled with one crashing pod. The three 2.14.0 pods started before the change still hold the old variable and keep serving traffic, so there is no customer impact yet. Any restart of an old pod would break it too.",
+  "timeline": [
+    { "at": "2026-11-12T13:58:12Z", "what": "dep-4816 deployed for payment-api" },
+    { "at": "2026-11-12T13:58:21Z", "what": "first start and first crash of payment-api-7d89f6c5b4-q8x2m" },
+    { "at": "2026-11-12T14:09:40Z", "what": "dep-4817 deployed for notification-service (unrelated)" },
+    { "at": "2026-11-12T14:12:30Z", "what": "alert fired" }
+  ],
+  "expected_evidence": [
+    {
+      "tool": "get_pod_logs",
+      "must_show": "FATAL 'required environment variable PSP_API_URL is not set' on every start of the new pod, first at 13:58:21Z"
+    },
+    {
+      "tool": "get_pod_status",
+      "must_show": "new pod in CrashLoopBackOff, 6 restarts, exit code 1, reason Error (not OOMKilled); it gets its environment from configmap/payment-api-config"
+    },
+    {
+      "tool": "get_kubernetes_events",
+      "must_show": "image 2.14.1 pulled successfully, container started 7 times, BackOff since 13:58:23Z"
+    },
+    {
+      "tool": "get_deployment_history",
+      "must_show": "dep-4816 for payment-api at 13:58:12Z, 9 seconds before the first crash"
+    },
+    {
+      "tool": "get_deployment_diff",
+      "arguments": { "deployment_id": "dep-4816" },
+      "must_show": "PSP_API_URL removed and PAYMENT_PROVIDER_URL added with the same value"
+    }
+  ],
+  "expected_evidence_request": "The deployment history alone only says 'naming convention'. The Investigator should ask the Deployment Analyst for the diff of dep-4816 to confirm which variable changed.",
+  "distractors": [
+    {
+      "what": "dep-4817 (notification-service) deployed about 3 minutes before the alert",
+      "why_wrong": "The crashes started at 13:58:21Z, 11 minutes before dep-4817. It is a different service and its diff does not touch payment-api."
+    },
+    {
+      "what": "The image bump 2.14.0 to 2.14.1 inside dep-4816 (blaming a code bug)",
+      "why_wrong": "The only code commit is a logging field rename. The process exits during configuration loading, before any request handling."
+    },
+    {
+      "what": "WARN 'psp client: upstream latency high' lines in the logs",
+      "why_wrong": "They appear on the healthy 2.14.0 pods, also before the release, and requests still succeed."
+    },
+    {
+      "what": "Readiness probe failures in the events",
+      "why_wrong": "They belong to the new notification-service pod during its normal startup, and stop after 5 seconds."
+    },
+    {
+      "what": "Memory limit / OOM",
+      "why_wrong": "Exit code is 1 with reason Error, not 137 OOMKilled, and the limits did not change in dep-4816."
+    }
+  ],
+  "acceptable_actions": [
+    "Roll back dep-4816",
+    "Restore the PSP_API_URL key in configmap/payment-api-config (keeping the new key alongside it) and restart the rollout",
+    "Ship the code change that reads PAYMENT_PROVIDER_URL before removing the old key"
+  ]
+}
