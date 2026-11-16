@@ -59,13 +59,13 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Tool functions
 
-- [ ] Create `mcp_server/tools.py` (plain Python, no MCP yet), with an `incident_id` argument that maps to the incident folder
-- [ ] `get_pod_logs(service, start, end)`: returns only the lines inside the time window
-- [ ] `get_pod_status(namespace, pod_name)`: returns one pod, or a clear error if the pod does not exist
-- [ ] `get_kubernetes_events(namespace)`
-- [ ] `get_deployment_history(service)`: returns the whole namespace when no service is given, so unrelated deployments are visible
-- [ ] `get_deployment_diff(deployment_id)`: returns a clear error for an unknown id
-- [ ] Unit tests for the five functions against scenario 1
+- [x] Create `mcp_server/tools.py` (plain Python, no MCP yet), with an `incident_id` argument that maps to the incident folder
+- [x] `get_pod_logs(service, start, end)`: returns only the lines inside the time window
+- [x] `get_pod_status(namespace, pod_name)`: returns one pod, or a clear error if the pod does not exist
+- [x] `get_kubernetes_events(namespace)`
+- [x] `get_deployment_history(service)`: returns the whole namespace when no service is given, so unrelated deployments are visible
+- [x] `get_deployment_diff(deployment_id)`: returns a clear error for an unknown id
+- [x] Unit tests for the five functions against scenario 1
 
 ### Scenarios
 
