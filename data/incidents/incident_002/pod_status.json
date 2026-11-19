@@ -1,0 +1,180 @@
+{
+  "captured_at": "2026-11-13T10:47:00Z",
+  "namespace": "production",
+  "pods": [
+    {
+      "pod_name": "order-service-7b8c5d9f6-2kq7x",
+      "service": "order-service",
+      "replica_set": "order-service-7b8c5d9f6",
+      "node": "worker-a-1",
+      "image": "registry.example.com/commerce/order-service:3.4.0",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-10T16:22:15Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/order-service-config",
+        "secret/order-service-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        },
+        "limits": {
+          "cpu": "1",
+          "memory": "1Gi"
+        }
+      }
+    },
+    {
+      "pod_name": "order-service-7b8c5d9f6-h8m4p",
+      "service": "order-service",
+      "replica_set": "order-service-7b8c5d9f6",
+      "node": "worker-b-2",
+      "image": "registry.example.com/commerce/order-service:3.4.0",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-10T16:22:58Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/order-service-config",
+        "secret/order-service-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        },
+        "limits": {
+          "cpu": "1",
+          "memory": "1Gi"
+        }
+      }
+    },
+    {
+      "pod_name": "order-service-7b8c5d9f6-v5n9c",
+      "service": "order-service",
+      "replica_set": "order-service-7b8c5d9f6",
+      "node": "worker-c-1",
+      "image": "registry.example.com/commerce/order-service:3.4.0",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-10T16:23:41Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/order-service-config",
+        "secret/order-service-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        },
+        "limits": {
+          "cpu": "1",
+          "memory": "1Gi"
+        }
+      }
+    },
+    {
+      "pod_name": "order-service-6c9f7d8b5d-wq4rz",
+      "service": "order-service",
+      "replica_set": "order-service-6c9f7d8b5d",
+      "node": "worker-a-3",
+      "image": "registry.example.com/commerce/order-service:3.4.1",
+      "phase": "Running",
+      "status": "CrashLoopBackOff",
+      "ready": false,
+      "restart_count": 6,
+      "created_at": "2026-11-13T10:31:07Z",
+      "waiting": {
+        "reason": "CrashLoopBackOff",
+        "message": "back-off 5m0s restarting failed container=order-service pod=order-service-6c9f7d8b5d-wq4rz_production(8a2e4c71-5b0d-4f9e-a3c6-71d2e9f04b58)"
+      },
+      "last_termination": {
+        "reason": "OOMKilled",
+        "exit_code": 137,
+        "started_at": "2026-11-13T10:45:31Z",
+        "finished_at": "2026-11-13T10:46:14Z"
+      },
+      "env_from": [
+        "configmap/order-service-config",
+        "secret/order-service-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "500m",
+          "memory": "256Mi"
+        },
+        "limits": {
+          "cpu": "1",
+          "memory": "384Mi"
+        }
+      }
+    },
+    {
+      "pod_name": "search-indexer-5d4f8b7c6-p9t3j",
+      "service": "search-indexer",
+      "replica_set": "search-indexer-5d4f8b7c6",
+      "node": "worker-c-2",
+      "image": "registry.example.com/search/search-indexer:2.7.1",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-13T10:05:31Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/search-indexer-config"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "1",
+          "memory": "2Gi"
+        },
+        "limits": {
+          "cpu": "2",
+          "memory": "3Gi"
+        }
+      }
+    },
+    {
+      "pod_name": "report-generator-28471-xk2lp",
+      "service": "report-generator",
+      "replica_set": null,
+      "node": "worker-c-2",
+      "image": "registry.example.com/finance/report-generator:5.1.0",
+      "phase": "Failed",
+      "status": "Evicted",
+      "ready": false,
+      "restart_count": 0,
+      "created_at": "2026-11-13T10:00:04Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/report-generator-config"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        },
+        "limits": {
+          "cpu": "1",
+          "memory": "2Gi"
+        }
+      }
+    }
+  ]
+}

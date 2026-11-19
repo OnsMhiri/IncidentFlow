@@ -1,0 +1,195 @@
+{
+  "namespace": "production",
+  "captured_at": "2026-11-13T10:47:00Z",
+  "events": [
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "object": "deployment/search-indexer",
+      "message": "Scaled up replica set search-indexer-5d4f8b7c6 from 0 to 1",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:05:31Z",
+      "last_timestamp": "2026-11-13T10:05:31Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "object": "replicaset/search-indexer-5d4f8b7c6",
+      "message": "Created pod: search-indexer-5d4f8b7c6-p9t3j",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:05:31Z",
+      "last_timestamp": "2026-11-13T10:05:31Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "object": "pod/search-indexer-5d4f8b7c6-p9t3j",
+      "message": "Successfully assigned production/search-indexer-5d4f8b7c6-p9t3j to worker-c-2",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:05:31Z",
+      "last_timestamp": "2026-11-13T10:05:31Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "object": "pod/search-indexer-5d4f8b7c6-p9t3j",
+      "message": "Successfully pulled image \"registry.example.com/search/search-indexer:2.7.1\" in 4.410s",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:05:36Z",
+      "last_timestamp": "2026-11-13T10:05:36Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "object": "pod/search-indexer-5d4f8b7c6-p9t3j",
+      "message": "Started container search-indexer",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:05:37Z",
+      "last_timestamp": "2026-11-13T10:05:37Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "object": "deployment/search-indexer",
+      "message": "Scaled down replica set search-indexer-84c6d7f95 from 1 to 0",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:06:20Z",
+      "last_timestamp": "2026-11-13T10:06:20Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "object": "pod/search-indexer-84c6d7f95-m2hzd",
+      "message": "Stopping container search-indexer",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:06:20Z",
+      "last_timestamp": "2026-11-13T10:06:20Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "NodeHasInsufficientMemory",
+      "object": "node/worker-c-2",
+      "message": "Node worker-c-2 status is now: NodeHasInsufficientMemory",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:12:10Z",
+      "last_timestamp": "2026-11-13T10:12:10Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "EvictionThresholdMet",
+      "object": "node/worker-c-2",
+      "message": "Attempting to reclaim memory",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:12:11Z",
+      "last_timestamp": "2026-11-13T10:12:11Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "Evicted",
+      "object": "pod/report-generator-28471-xk2lp",
+      "message": "The node was low on resource: memory. Threshold quantity: 100Mi, available: 87212Ki. Container report-generator was using 1843Mi, request is 512Mi, has larger consumption of memory.",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:12:14Z",
+      "last_timestamp": "2026-11-13T10:12:14Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "NodeHasSufficientMemory",
+      "object": "node/worker-c-2",
+      "message": "Node worker-c-2 status is now: NodeHasSufficientMemory",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:14:02Z",
+      "last_timestamp": "2026-11-13T10:14:02Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "object": "deployment/order-service",
+      "message": "Scaled up replica set order-service-6c9f7d8b5d from 0 to 1",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:31:07Z",
+      "last_timestamp": "2026-11-13T10:31:07Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "object": "replicaset/order-service-6c9f7d8b5d",
+      "message": "Created pod: order-service-6c9f7d8b5d-wq4rz",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:31:07Z",
+      "last_timestamp": "2026-11-13T10:31:07Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Successfully assigned production/order-service-6c9f7d8b5d-wq4rz to worker-a-3",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:31:07Z",
+      "last_timestamp": "2026-11-13T10:31:07Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulling",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Pulling image \"registry.example.com/commerce/order-service:3.4.1\"",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:31:08Z",
+      "last_timestamp": "2026-11-13T10:31:08Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Successfully pulled image \"registry.example.com/commerce/order-service:3.4.1\" in 5.931s",
+      "count": 1,
+      "first_timestamp": "2026-11-13T10:31:14Z",
+      "last_timestamp": "2026-11-13T10:31:14Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Created container order-service",
+      "count": 7,
+      "first_timestamp": "2026-11-13T10:31:15Z",
+      "last_timestamp": "2026-11-13T10:45:31Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Started container order-service",
+      "count": 7,
+      "first_timestamp": "2026-11-13T10:31:15Z",
+      "last_timestamp": "2026-11-13T10:45:31Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "Unhealthy",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Readiness probe failed: HTTP probe failed with statuscode: 503",
+      "count": 26,
+      "first_timestamp": "2026-11-13T10:31:25Z",
+      "last_timestamp": "2026-11-13T10:46:11Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "BackOff",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Back-off restarting failed container order-service in pod order-service-6c9f7d8b5d-wq4rz_production(8a2e4c71-5b0d-4f9e-a3c6-71d2e9f04b58)",
+      "count": 24,
+      "first_timestamp": "2026-11-13T10:31:59Z",
+      "last_timestamp": "2026-11-13T10:46:51Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "object": "pod/order-service-6c9f7d8b5d-wq4rz",
+      "message": "Container image \"registry.example.com/commerce/order-service:3.4.1\" already present on machine",
+      "count": 6,
+      "first_timestamp": "2026-11-13T10:32:06Z",
+      "last_timestamp": "2026-11-13T10:45:31Z"
+    }
+  ]
+}

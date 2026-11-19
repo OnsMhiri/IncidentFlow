@@ -1,0 +1,90 @@
+{
+  "incident_id": "INC-002",
+  "scenario": "Memory limit lowered",
+  "root_cause": {
+    "category": "resources",
+    "summary": "Release dep-5231 lowered the order-service memory limit from 1Gi to 384Mi as part of a capacity review. The service needs about 600Mi once its product catalog cache is warm, so every new pod is OOM-killed about 43 seconds after start, during cache warmup.",
+    "culprit_deployment_id": "dep-5231",
+    "culprit_change": "deployment/order-service resources.limits.memory 1Gi -> 384Mi"
+  },
+  "impact": "Rollout of 3.4.1 is stalled with one crash-looping pod. The three 3.4.0 pods still run with the 1Gi limit and serve traffic, so there is no customer impact yet. Any of them that is replaced would get the new limit and crash too.",
+  "timeline": [
+    {
+      "at": "2026-11-13T10:05:28Z",
+      "what": "dep-5229 deployed for search-indexer (unrelated)"
+    },
+    {
+      "at": "2026-11-13T10:12:10Z",
+      "what": "worker-c-2 memory pressure, report-generator pod evicted (unrelated node)"
+    },
+    {
+      "at": "2026-11-13T10:31:05Z",
+      "what": "dep-5231 deployed for order-service"
+    },
+    {
+      "at": "2026-11-13T10:31:15Z",
+      "what": "first start of order-service-6c9f7d8b5d-wq4rz"
+    },
+    {
+      "at": "2026-11-13T10:31:58Z",
+      "what": "first OOM kill, about 43 seconds after start, during cache warmup"
+    },
+    {
+      "at": "2026-11-13T10:47:00Z",
+      "what": "alert fired"
+    }
+  ],
+  "expected_evidence": [
+    {
+      "tool": "get_pod_status",
+      "must_show": "new pod in CrashLoopBackOff, 6 restarts, last termination OOMKilled with exit code 137; memory limit 384Mi versus 1Gi on the healthy 3.4.0 pods; it runs on worker-a-3, not worker-c-2"
+    },
+    {
+      "tool": "get_pod_logs",
+      "must_show": "each run of the new pod reaches rss_mb=371 during cache warmup and then stops with no error or shutdown line; the healthy pods report rss_mb around 600-617 at steady state"
+    },
+    {
+      "tool": "get_kubernetes_events",
+      "must_show": "image 3.4.1 pulled and started 7 times, BackOff since 10:31:59Z; the eviction and memory pressure events concern node worker-c-2 only"
+    },
+    {
+      "tool": "get_deployment_history",
+      "must_show": "dep-5231 for order-service at 10:31:05Z, 10 seconds before the first start; its summary mentions a capacity review"
+    },
+    {
+      "tool": "get_deployment_diff",
+      "arguments": {
+        "deployment_id": "dep-5231"
+      },
+      "must_show": "limits.memory 1Gi -> 384Mi and requests.memory 512Mi -> 256Mi"
+    }
+  ],
+  "expected_evidence_request": "The history only says 'Q4 capacity review'. The Investigator should ask the Deployment Analyst for the diff of dep-5231 to confirm the memory limit change and compare it with the steady-state memory seen in the logs.",
+  "distractors": [
+    {
+      "what": "dep-5229 (search-indexer) raised its own memory limit to 3Gi earlier that morning",
+      "why_wrong": "Different service. Its pod runs on worker-c-2, and the order-service crashes start 26 minutes later on worker-a-3."
+    },
+    {
+      "what": "Node memory pressure on worker-c-2 and the evicted report-generator pod",
+      "why_wrong": "Eviction is a node-level action with status Evicted, not a container OOM kill with exit code 137. The crashing pod runs on worker-a-3, and worker-c-2 recovered at 10:14:02Z, before the release."
+    },
+    {
+      "what": "The image bump 3.4.0 -> 3.4.1 (blaming a memory leak in new code)",
+      "why_wrong": "The only code commit changes an email subject line. Memory grows the same way the healthy pods' cache does, and the healthy pods need about 600Mi, which no longer fits in 384Mi."
+    },
+    {
+      "what": "Readiness probe failures (503) on the new pod",
+      "why_wrong": "The pod reports not ready while it warms its cache. A failed readiness probe does not restart a container; the restarts come from OOMKilled."
+    },
+    {
+      "what": "ERROR 'inventory client: request timeout' lines",
+      "why_wrong": "They appear on the healthy 3.4.0 pods, before and after the release, and the orders still succeed after a retry."
+    }
+  ],
+  "acceptable_actions": [
+    "Roll back dep-5231",
+    "Restore the memory limit to 1Gi (and the request to 512Mi) for order-service and resume the rollout",
+    "If the capacity review needs a lower limit, measure the warm-cache footprint first and keep the limit above it"
+  ]
+}

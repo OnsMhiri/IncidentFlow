@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "fastapi>=0.163.1",
+    "groq>=1.7.0",
     "httpx>=0.28.1",
     "langchain-mcp-adapters>=0.3.2",
     "langgraph>=1.2.22",

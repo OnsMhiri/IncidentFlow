@@ -1,0 +1,148 @@
+{
+  "captured_at": "2026-11-14T15:40:00Z",
+  "namespace": "production",
+  "pods": [
+    {
+      "pod_name": "cart-api-6f7b8c9d5-4mxnr",
+      "service": "cart-api",
+      "replica_set": "cart-api-6f7b8c9d5",
+      "node": "worker-a-2",
+      "image": "registry.example.com/shop/cart-api:3.9.2",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-11T11:03:52Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/cart-api-config",
+        "secret/cart-api-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "250m",
+          "memory": "256Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      }
+    },
+    {
+      "pod_name": "cart-api-6f7b8c9d5-b7tqk",
+      "service": "cart-api",
+      "replica_set": "cart-api-6f7b8c9d5",
+      "node": "worker-b-1",
+      "image": "registry.example.com/shop/cart-api:3.9.2",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-11T11:04:30Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/cart-api-config",
+        "secret/cart-api-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "250m",
+          "memory": "256Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      }
+    },
+    {
+      "pod_name": "cart-api-6f7b8c9d5-s2wfh",
+      "service": "cart-api",
+      "replica_set": "cart-api-6f7b8c9d5",
+      "node": "worker-c-3",
+      "image": "registry.example.com/shop/cart-api:3.9.2",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-11T11:05:09Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/cart-api-config",
+        "secret/cart-api-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "250m",
+          "memory": "256Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      }
+    },
+    {
+      "pod_name": "cart-api-58d6b9c7f4-zt8vn",
+      "service": "cart-api",
+      "replica_set": "cart-api-58d6b9c7f4",
+      "node": "worker-b-2",
+      "image": "registry.example.com/shop/cart-api:v3.10.0",
+      "phase": "Pending",
+      "status": "ImagePullBackOff",
+      "ready": false,
+      "restart_count": 0,
+      "created_at": "2026-11-14T15:24:33Z",
+      "waiting": {
+        "reason": "ImagePullBackOff",
+        "message": "Back-off pulling image \"registry.example.com/shop/cart-api:v3.10.0\""
+      },
+      "last_termination": null,
+      "env_from": [
+        "configmap/cart-api-config",
+        "secret/cart-api-secrets"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "250m",
+          "memory": "256Mi"
+        },
+        "limits": {
+          "cpu": "500m",
+          "memory": "512Mi"
+        }
+      }
+    },
+    {
+      "pod_name": "fraud-detector-7c5d9f8b6-q2lwx",
+      "service": "fraud-detector",
+      "replica_set": "fraud-detector-7c5d9f8b6",
+      "node": "worker-a-2",
+      "image": "registry.example.com/risk/fraud-detector:1.22.0",
+      "phase": "Running",
+      "status": "Running",
+      "ready": true,
+      "restart_count": 0,
+      "created_at": "2026-11-14T15:20:46Z",
+      "waiting": null,
+      "last_termination": null,
+      "env_from": [
+        "configmap/fraud-detector-config"
+      ],
+      "resources": {
+        "requests": {
+          "cpu": "500m",
+          "memory": "1Gi"
+        },
+        "limits": {
+          "cpu": "1",
+          "memory": "2Gi"
+        }
+      }
+    }
+  ]
+}

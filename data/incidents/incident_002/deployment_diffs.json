@@ -1,0 +1,97 @@
+{
+  "diffs": [
+    {
+      "deployment_id": "dep-5198",
+      "service": "order-service",
+      "commits": [
+        {
+          "repo": "commerce/order-service",
+          "sha": "71c4e0d",
+          "message": "feat(orders): bulk order export"
+        }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/order-service",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/commerce/order-service:3.3.2",
+          "new": "registry.example.com/commerce/order-service:3.4.0"
+        },
+        {
+          "resource": "configmap/order-service-config",
+          "field": "data.BULK_EXPORT_MAX_ROWS",
+          "change": "added",
+          "old": null,
+          "new": "50000"
+        }
+      ]
+    },
+    {
+      "deployment_id": "dep-5229",
+      "service": "search-indexer",
+      "commits": [
+        {
+          "repo": "search/search-indexer",
+          "sha": "c90d2b7",
+          "message": "chore(resources): raise memory limit for full reindex"
+        }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/search-indexer",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/search/search-indexer:2.7.0",
+          "new": "registry.example.com/search/search-indexer:2.7.1"
+        },
+        {
+          "resource": "deployment/search-indexer",
+          "field": "spec.template.spec.containers[0].resources.limits.memory",
+          "change": "modified",
+          "old": "2Gi",
+          "new": "3Gi"
+        }
+      ]
+    },
+    {
+      "deployment_id": "dep-5231",
+      "service": "order-service",
+      "commits": [
+        {
+          "repo": "commerce/order-service",
+          "sha": "b72e9a1",
+          "message": "fix(email): correct order confirmation subject line"
+        },
+        {
+          "repo": "platform/deploy-config",
+          "sha": "3d0c8e6",
+          "message": "chore(resources): right-size order-service per Q4 capacity review"
+        }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/order-service",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/commerce/order-service:3.4.0",
+          "new": "registry.example.com/commerce/order-service:3.4.1"
+        },
+        {
+          "resource": "deployment/order-service",
+          "field": "spec.template.spec.containers[0].resources.requests.memory",
+          "change": "modified",
+          "old": "512Mi",
+          "new": "256Mi"
+        },
+        {
+          "resource": "deployment/order-service",
+          "field": "spec.template.spec.containers[0].resources.limits.memory",
+          "change": "modified",
+          "old": "1Gi",
+          "new": "384Mi"
+        }
+      ]
+    }
+  ]
+}

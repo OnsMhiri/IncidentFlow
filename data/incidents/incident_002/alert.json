@@ -1,0 +1,9 @@
+{
+  "incident_id": "INC-002",
+  "service": "order-service",
+  "namespace": "production",
+  "pod": "order-service-6c9f7d8b5d-wq4rz",
+  "alert": "PodRestartingFrequently",
+  "severity": "high",
+  "fired_at": "2026-11-13T10:47:00Z"
+}

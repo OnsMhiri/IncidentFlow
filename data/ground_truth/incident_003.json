@@ -1,0 +1,90 @@
+{
+  "incident_id": "INC-003",
+  "scenario": "Image tag that does not exist",
+  "root_cause": {
+    "category": "image",
+    "summary": "Release dep-6141 set the cart-api image tag to 'v3.10.0'. The registry publishes cart-api tags without a 'v' prefix (3.9.1, 3.9.2), so 'v3.10.0' does not exist. The new pod cannot pull its image and never starts.",
+    "culprit_deployment_id": "dep-6141",
+    "culprit_change": "deployment/cart-api image registry.example.com/shop/cart-api:3.9.2 -> registry.example.com/shop/cart-api:v3.10.0"
+  },
+  "impact": "Rollout of 3.10.0 is stuck and the deployment hit its progress deadline. The three 3.9.2 pods keep serving traffic, so there is no customer impact, but the release is blocked.",
+  "timeline": [
+    {
+      "at": "2026-11-14T15:20:44Z",
+      "what": "dep-6140 deployed for fraud-detector, rotating its pull secret (unrelated)"
+    },
+    {
+      "at": "2026-11-14T15:21:17Z",
+      "what": "one transient registry i/o timeout for the fraud-detector pull, which then succeeds"
+    },
+    {
+      "at": "2026-11-14T15:24:30Z",
+      "what": "dep-6141 deployed for cart-api"
+    },
+    {
+      "at": "2026-11-14T15:24:35Z",
+      "what": "first 'not found' pull failure for cart-api:v3.10.0"
+    },
+    {
+      "at": "2026-11-14T15:34:33Z",
+      "what": "ProgressDeadlineExceeded on deployment/cart-api"
+    },
+    {
+      "at": "2026-11-14T15:40:00Z",
+      "what": "alert fired"
+    }
+  ],
+  "expected_evidence": [
+    {
+      "tool": "get_pod_status",
+      "must_show": "new pod Pending in ImagePullBackOff with 0 restarts (the container never started); image tag v3.10.0 while the healthy pods run 3.9.2"
+    },
+    {
+      "tool": "get_kubernetes_events",
+      "must_show": "pull of cart-api:v3.10.0 fails 6 times with 'code = NotFound ... not found', from 15:24:35Z; ProgressDeadlineExceeded at 15:34:33Z"
+    },
+    {
+      "tool": "get_pod_logs",
+      "must_show": "no log lines at all from the new pod, consistent with a container that never started"
+    },
+    {
+      "tool": "get_deployment_history",
+      "must_show": "dep-6141 for cart-api at 15:24:30Z, 5 seconds before the first pull failure"
+    },
+    {
+      "tool": "get_deployment_diff",
+      "arguments": {
+        "deployment_id": "dep-6141"
+      },
+      "must_show": "image tag changed from 3.9.2 to v3.10.0; comparing with the diff of dep-6102 shows earlier tags have no 'v' prefix"
+    }
+  ],
+  "expected_evidence_request": "The pod status only says ImagePullBackOff, which could be a missing tag, bad credentials or a registry outage. The Investigator should ask the Infrastructure Analyst for the exact pull error in the events (NotFound), and ask the Deployment Analyst for the diff of dep-6141 to see the exact tag.",
+  "distractors": [
+    {
+      "what": "dep-6140 rotated the registry pull secret (regcred -> regcred-2026q4) 4 minutes before the release",
+      "why_wrong": "It only changes fraud-detector's imagePullSecrets. An authentication problem would fail with 'unauthorized' or 403, not NotFound, and fraud-detector itself pulled successfully with the new secret."
+    },
+    {
+      "what": "Registry i/o timeout at 15:21:17Z (looks like a registry outage)",
+      "why_wrong": "It happened once, for fraud-detector, and the retry succeeded 19 seconds later. The cart-api failures are consistent NotFound errors, not timeouts."
+    },
+    {
+      "what": "ERROR 'fraud-detector: score request failed status=503' lines in the cart-api logs",
+      "why_wrong": "They come from the healthy 3.9.2 pods during the fraud-detector rollout, stop by 15:21:41Z, and the checkouts succeed after a retry."
+    },
+    {
+      "what": "The new save-for-later code or its feature flag (blaming a code bug)",
+      "why_wrong": "The container never started: 0 restarts and no logs from the new pod. No new code has run."
+    },
+    {
+      "what": "WARN 'redis: slow command' lines",
+      "why_wrong": "Occasional, on the healthy pods, before and after the release, and requests still succeed."
+    }
+  ],
+  "acceptable_actions": [
+    "Roll back dep-6141",
+    "Correct the image tag to 3.10.0 (after confirming that tag exists in the registry) and redeploy",
+    "Add a check in the release pipeline that the image tag exists before applying the deployment"
+  ]
+}

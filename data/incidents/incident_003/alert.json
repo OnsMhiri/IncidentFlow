@@ -1,0 +1,9 @@
+{
+  "incident_id": "INC-003",
+  "service": "cart-api",
+  "namespace": "production",
+  "pod": "cart-api-58d6b9c7f4-zt8vn",
+  "alert": "KubeDeploymentRolloutStuck",
+  "severity": "high",
+  "fired_at": "2026-11-14T15:40:00Z"
+}

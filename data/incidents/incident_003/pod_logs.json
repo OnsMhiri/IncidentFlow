@@ -1,0 +1,24 @@
+{
+  "service": "cart-api",
+  "namespace": "production",
+  "lines": [
+    {"timestamp": "2026-11-14T15:10:14.330Z", "pod": "cart-api-6f7b8c9d5-4mxnr", "container": "cart-api", "level": "INFO", "message": "request completed method=GET path=/v1/cart/c_91Lx status=200 duration_ms=12"},
+    {"timestamp": "2026-11-14T15:13:52.907Z", "pod": "cart-api-6f7b8c9d5-b7tqk", "container": "cart-api", "level": "INFO", "message": "request completed method=POST path=/v1/cart/c_4Hq8/items status=201 duration_ms=37"},
+    {"timestamp": "2026-11-14T15:16:20.144Z", "pod": "cart-api-6f7b8c9d5-s2wfh", "container": "cart-api", "level": "WARN", "message": "redis: slow command GET duration_ms=128 threshold_ms=100"},
+    {"timestamp": "2026-11-14T15:16:20.171Z", "pod": "cart-api-6f7b8c9d5-s2wfh", "container": "cart-api", "level": "INFO", "message": "request completed method=GET path=/v1/cart/c_7Pz2 status=200 duration_ms=141"},
+    {"timestamp": "2026-11-14T15:19:03.618Z", "pod": "cart-api-6f7b8c9d5-4mxnr", "container": "cart-api", "level": "INFO", "message": "request completed method=POST path=/v1/cart/c_2Wd5/checkout status=200 duration_ms=212"},
+    {"timestamp": "2026-11-14T15:21:08.452Z", "pod": "cart-api-6f7b8c9d5-b7tqk", "container": "cart-api", "level": "ERROR", "message": "fraud-detector: score request failed status=503, retrying"},
+    {"timestamp": "2026-11-14T15:21:09.660Z", "pod": "cart-api-6f7b8c9d5-b7tqk", "container": "cart-api", "level": "ERROR", "message": "fraud-detector: score request failed status=503, retrying"},
+    {"timestamp": "2026-11-14T15:21:11.871Z", "pod": "cart-api-6f7b8c9d5-b7tqk", "container": "cart-api", "level": "INFO", "message": "fraud-detector: score request ok after 2 retries"},
+    {"timestamp": "2026-11-14T15:21:11.902Z", "pod": "cart-api-6f7b8c9d5-b7tqk", "container": "cart-api", "level": "INFO", "message": "request completed method=POST path=/v1/cart/c_8Mk3/checkout status=200 duration_ms=3485"},
+    {"timestamp": "2026-11-14T15:21:40.215Z", "pod": "cart-api-6f7b8c9d5-s2wfh", "container": "cart-api", "level": "ERROR", "message": "fraud-detector: score request failed status=503, retrying"},
+    {"timestamp": "2026-11-14T15:21:41.020Z", "pod": "cart-api-6f7b8c9d5-s2wfh", "container": "cart-api", "level": "INFO", "message": "fraud-detector: score request ok after 1 retries"},
+    {"timestamp": "2026-11-14T15:21:41.049Z", "pod": "cart-api-6f7b8c9d5-s2wfh", "container": "cart-api", "level": "INFO", "message": "request completed method=POST path=/v1/cart/c_5Tn1/checkout status=200 duration_ms=1052"},
+    {"timestamp": "2026-11-14T15:26:33.781Z", "pod": "cart-api-6f7b8c9d5-4mxnr", "container": "cart-api", "level": "INFO", "message": "request completed method=GET path=/v1/cart/c_3Rv6 status=200 duration_ms=14"},
+    {"timestamp": "2026-11-14T15:29:47.006Z", "pod": "cart-api-6f7b8c9d5-b7tqk", "container": "cart-api", "level": "INFO", "message": "request completed method=POST path=/v1/cart/c_6Jb9/checkout status=200 duration_ms=198"},
+    {"timestamp": "2026-11-14T15:33:15.540Z", "pod": "cart-api-6f7b8c9d5-s2wfh", "container": "cart-api", "level": "INFO", "message": "request completed method=DELETE path=/v1/cart/c_1Gs4/items/it_77 status=204 duration_ms=22"},
+    {"timestamp": "2026-11-14T15:36:58.263Z", "pod": "cart-api-6f7b8c9d5-4mxnr", "container": "cart-api", "level": "WARN", "message": "redis: slow command GET duration_ms=117 threshold_ms=100"},
+    {"timestamp": "2026-11-14T15:36:58.290Z", "pod": "cart-api-6f7b8c9d5-4mxnr", "container": "cart-api", "level": "INFO", "message": "request completed method=GET path=/v1/cart/c_9Ce7 status=200 duration_ms=129"},
+    {"timestamp": "2026-11-14T15:38:41.712Z", "pod": "cart-api-6f7b8c9d5-b7tqk", "container": "cart-api", "level": "INFO", "message": "request completed method=POST path=/v1/cart/c_0Xa2/items status=201 duration_ms=34"}
+  ]
+}

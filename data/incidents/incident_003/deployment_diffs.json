@@ -1,0 +1,95 @@
+{
+  "diffs": [
+    {
+      "deployment_id": "dep-6102",
+      "service": "cart-api",
+      "commits": [
+        {
+          "repo": "shop/cart-api",
+          "sha": "0d7e3f9",
+          "message": "fix(cart): rounding on multi-currency totals"
+        }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/cart-api",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/shop/cart-api:3.9.1",
+          "new": "registry.example.com/shop/cart-api:3.9.2"
+        }
+      ]
+    },
+    {
+      "deployment_id": "dep-6140",
+      "service": "fraud-detector",
+      "commits": [
+        {
+          "repo": "risk/fraud-detector",
+          "sha": "ee41b6a",
+          "message": "feat(model): new scoring model"
+        },
+        {
+          "repo": "platform/deploy-config",
+          "sha": "6b2c9d0",
+          "message": "chore(security): rotate registry pull secret for fraud-detector"
+        }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/fraud-detector",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/risk/fraud-detector:1.21.4",
+          "new": "registry.example.com/risk/fraud-detector:1.22.0"
+        },
+        {
+          "resource": "deployment/fraud-detector",
+          "field": "spec.template.spec.imagePullSecrets[0].name",
+          "change": "modified",
+          "old": "regcred",
+          "new": "regcred-2026q4"
+        },
+        {
+          "resource": "configmap/fraud-detector-config",
+          "field": "data.MODEL_VERSION",
+          "change": "modified",
+          "old": "2026-09",
+          "new": "2026-11"
+        }
+      ]
+    },
+    {
+      "deployment_id": "dep-6141",
+      "service": "cart-api",
+      "commits": [
+        {
+          "repo": "shop/cart-api",
+          "sha": "5e1a7c2",
+          "message": "feat(cart): save-for-later items"
+        },
+        {
+          "repo": "platform/deploy-config",
+          "sha": "a93f0b4",
+          "message": "release: cart-api v3.10.0"
+        }
+      ],
+      "changes": [
+        {
+          "resource": "deployment/cart-api",
+          "field": "spec.template.spec.containers[0].image",
+          "change": "modified",
+          "old": "registry.example.com/shop/cart-api:3.9.2",
+          "new": "registry.example.com/shop/cart-api:v3.10.0"
+        },
+        {
+          "resource": "configmap/cart-api-config",
+          "field": "data.FEATURE_SAVE_FOR_LATER",
+          "change": "added",
+          "old": null,
+          "new": "true"
+        }
+      ]
+    }
+  ]
+}

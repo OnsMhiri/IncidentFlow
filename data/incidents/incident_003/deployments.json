@@ -1,0 +1,35 @@
+{
+  "namespace": "production",
+  "deployments": [
+    {
+      "deployment_id": "dep-6102",
+      "service": "cart-api",
+      "version_from": "3.9.1",
+      "version_to": "3.9.2",
+      "deployed_at": "2026-11-11T11:03:40Z",
+      "deployed_by": "ci/release-pipeline",
+      "summary": "fix(cart): rounding on multi-currency totals",
+      "rollout_status": "complete"
+    },
+    {
+      "deployment_id": "dep-6140",
+      "service": "fraud-detector",
+      "version_from": "1.21.4",
+      "version_to": "1.22.0",
+      "deployed_at": "2026-11-14T15:20:44Z",
+      "deployed_by": "ci/release-pipeline",
+      "summary": "feat(model): new scoring model; chore(security): rotate registry pull secret",
+      "rollout_status": "complete"
+    },
+    {
+      "deployment_id": "dep-6141",
+      "service": "cart-api",
+      "version_from": "3.9.2",
+      "version_to": "3.10.0",
+      "deployed_at": "2026-11-14T15:24:30Z",
+      "deployed_by": "ci/release-pipeline",
+      "summary": "feat(cart): save-for-later items",
+      "rollout_status": "progressing (0 of 1 updated replicas available, ProgressDeadlineExceeded)"
+    }
+  ]
+}

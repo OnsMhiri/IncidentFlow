@@ -1,4 +1,7 @@
-"""Unit tests for tool functions in mcp_server/tools.py against scenario 1."""
+"""How each tool function behaves: filters, arguments and error handling.
+
+Uses scenario 1 as test data. What each scenario must contain is checked in
+test_scenarios.py."""
 
 from datetime import datetime, timezone
 import pytest

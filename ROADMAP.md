@@ -35,19 +35,19 @@ Five days, two people, **one person per day**. The last day is worked together.
 ### Both (a short call before Day 1)
 
 - [ ] Both read scenario 1 and `agents/schemas.py`, and agree on them (change them now, not on Day 3)
-- [ ] Choose the LLM (suggested: `claude-opus-5-5`) and add its package, for example `uv add langchain-anthropic`
+- [x] Choose the LLM and add its package (chosen: Groq, `uv add groq`; model set by `GROQ_MODEL` in `.env`)
 - [ ] Commit and push the starting point
-- [ ] Agree where handover notes go (suggested: a `HANDOVER.md` file, newest day at the top)
+- [x] Agree where handover notes go (suggested: a `HANDOVER.md` file, newest day at the top)
 
 ### Person A (before Day 1)
 
-- [ ] `uv sync`, then `uv run pytest` shows 6 passed
-- [ ] Create `.env` with the LLM key (never commit it)
+- [x] `uv sync`, then `uv run pytest` passes (64 tests at the end of Day 1)
+- [x] Create `.env` from `.env.example` with `GROQ_API_KEY` (never commit it)
 
 ### Person B (before Day 2)
 
-- [ ] Clone the repository, `uv sync`, then `uv run pytest` shows 6 passed
-- [ ] Create `.env` with the LLM key (never commit it)
+- [ ] Clone the repository, `uv sync`, then `uv run pytest` passes
+- [ ] Create `.env` from `.env.example` with `GROQ_API_KEY` (never commit it)
 - [ ] `docker compose up -d`, then open `http://localhost:5678` and create the n8n account
 - [ ] Create a GitHub repository for the issues n8n will open on Day 4
 
@@ -69,16 +69,16 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Scenarios
 
-- [ ] Write scenario 2 (memory limit lowered in a deployment) with at least one false lead
-- [ ] Write the answer key for scenario 2
-- [ ] Write scenario 3 (image tag that does not exist) with at least one false lead
-- [ ] Write the answer key for scenario 3
-- [ ] `uv run pytest` passes for scenarios 1 to 3
+- [x] Write scenario 2 (memory limit lowered in a deployment) with at least one false lead
+- [x] Write the answer key for scenario 2
+- [x] Write scenario 3 (image tag that does not exist) with at least one false lead
+- [x] Write the answer key for scenario 3
+- [x] `uv run pytest` passes for scenarios 1 to 3
 
 ### LLM smoke test
 
 - [ ] One script where the model calls `get_pod_logs` and returns a valid `Finding`
-- [ ] Note in the handover which settings were needed to get structured output working
+- [x] Note in the handover which settings were needed to get structured output working
 
 ### Tips for writing scenarios
 
@@ -89,14 +89,14 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Day check
 
-- [ ] All five tool functions work on scenarios 1 to 3
-- [ ] `uv run pytest` passes
+- [x] All five tool functions work on scenarios 1 to 3
+- [x] `uv run pytest` passes
 - [ ] The LLM called a tool and returned a valid `Finding`
 
 ### Handover to Person B
 
 - [ ] Everything pushed
-- [ ] Handover note written: function names and arguments, how to run the smoke test, anything unfinished
+- [x] Handover note written: function names and arguments, how to run the smoke test, anything unfinished
 
 ---
 

@@ -1,0 +1,195 @@
+{
+  "namespace": "production",
+  "captured_at": "2026-11-14T15:40:00Z",
+  "events": [
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "object": "deployment/fraud-detector",
+      "message": "Scaled up replica set fraud-detector-7c5d9f8b6 from 0 to 1",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:20:46Z",
+      "last_timestamp": "2026-11-14T15:20:46Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "object": "replicaset/fraud-detector-7c5d9f8b6",
+      "message": "Created pod: fraud-detector-7c5d9f8b6-q2lwx",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:20:46Z",
+      "last_timestamp": "2026-11-14T15:20:46Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Successfully assigned production/fraud-detector-7c5d9f8b6-q2lwx to worker-a-2",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:20:46Z",
+      "last_timestamp": "2026-11-14T15:20:46Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulling",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Pulling image \"registry.example.com/risk/fraud-detector:1.22.0\"",
+      "count": 2,
+      "first_timestamp": "2026-11-14T15:20:47Z",
+      "last_timestamp": "2026-11-14T15:21:31Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "Failed",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Failed to pull image \"registry.example.com/risk/fraud-detector:1.22.0\": rpc error: code = Unknown desc = failed to pull and unpack image \"registry.example.com/risk/fraud-detector:1.22.0\": failed to resolve reference \"registry.example.com/risk/fraud-detector:1.22.0\": failed to do request: Head \"https://registry.example.com/v2/risk/fraud-detector/manifests/1.22.0\": dial tcp 10.0.12.5:443: i/o timeout",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:21:17Z",
+      "last_timestamp": "2026-11-14T15:21:17Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "Failed",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Error: ErrImagePull",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:21:17Z",
+      "last_timestamp": "2026-11-14T15:21:17Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "BackOff",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Back-off pulling image \"registry.example.com/risk/fraud-detector:1.22.0\"",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:21:18Z",
+      "last_timestamp": "2026-11-14T15:21:18Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulled",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Successfully pulled image \"registry.example.com/risk/fraud-detector:1.22.0\" in 4.802s",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:21:36Z",
+      "last_timestamp": "2026-11-14T15:21:36Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Created",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Created container fraud-detector",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:21:37Z",
+      "last_timestamp": "2026-11-14T15:21:37Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Started",
+      "object": "pod/fraud-detector-7c5d9f8b6-q2lwx",
+      "message": "Started container fraud-detector",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:21:37Z",
+      "last_timestamp": "2026-11-14T15:21:37Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "object": "deployment/fraud-detector",
+      "message": "Scaled down replica set fraud-detector-5b9c6d4f7 from 1 to 0",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:22:05Z",
+      "last_timestamp": "2026-11-14T15:22:05Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Killing",
+      "object": "pod/fraud-detector-5b9c6d4f7-hd8rv",
+      "message": "Stopping container fraud-detector",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:22:05Z",
+      "last_timestamp": "2026-11-14T15:22:05Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "ScalingReplicaSet",
+      "object": "deployment/cart-api",
+      "message": "Scaled up replica set cart-api-58d6b9c7f4 from 0 to 1",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:24:32Z",
+      "last_timestamp": "2026-11-14T15:24:32Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "SuccessfulCreate",
+      "object": "replicaset/cart-api-58d6b9c7f4",
+      "message": "Created pod: cart-api-58d6b9c7f4-zt8vn",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:24:33Z",
+      "last_timestamp": "2026-11-14T15:24:33Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Scheduled",
+      "object": "pod/cart-api-58d6b9c7f4-zt8vn",
+      "message": "Successfully assigned production/cart-api-58d6b9c7f4-zt8vn to worker-b-2",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:24:33Z",
+      "last_timestamp": "2026-11-14T15:24:33Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "Pulling",
+      "object": "pod/cart-api-58d6b9c7f4-zt8vn",
+      "message": "Pulling image \"registry.example.com/shop/cart-api:v3.10.0\"",
+      "count": 6,
+      "first_timestamp": "2026-11-14T15:24:34Z",
+      "last_timestamp": "2026-11-14T15:37:12Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "Failed",
+      "object": "pod/cart-api-58d6b9c7f4-zt8vn",
+      "message": "Failed to pull image \"registry.example.com/shop/cart-api:v3.10.0\": rpc error: code = NotFound desc = failed to pull and unpack image \"registry.example.com/shop/cart-api:v3.10.0\": failed to resolve reference \"registry.example.com/shop/cart-api:v3.10.0\": registry.example.com/shop/cart-api:v3.10.0: not found",
+      "count": 6,
+      "first_timestamp": "2026-11-14T15:24:35Z",
+      "last_timestamp": "2026-11-14T15:37:13Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "Failed",
+      "object": "pod/cart-api-58d6b9c7f4-zt8vn",
+      "message": "Error: ErrImagePull",
+      "count": 6,
+      "first_timestamp": "2026-11-14T15:24:35Z",
+      "last_timestamp": "2026-11-14T15:37:13Z"
+    },
+    {
+      "type": "Normal",
+      "reason": "BackOff",
+      "object": "pod/cart-api-58d6b9c7f4-zt8vn",
+      "message": "Back-off pulling image \"registry.example.com/shop/cart-api:v3.10.0\"",
+      "count": 58,
+      "first_timestamp": "2026-11-14T15:24:36Z",
+      "last_timestamp": "2026-11-14T15:39:51Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "Failed",
+      "object": "pod/cart-api-58d6b9c7f4-zt8vn",
+      "message": "Error: ImagePullBackOff",
+      "count": 58,
+      "first_timestamp": "2026-11-14T15:24:36Z",
+      "last_timestamp": "2026-11-14T15:39:51Z"
+    },
+    {
+      "type": "Warning",
+      "reason": "ProgressDeadlineExceeded",
+      "object": "deployment/cart-api",
+      "message": "Deployment \"cart-api\" has timed out progressing: ReplicaSet \"cart-api-58d6b9c7f4\" has timed out progressing.",
+      "count": 1,
+      "first_timestamp": "2026-11-14T15:34:33Z",
+      "last_timestamp": "2026-11-14T15:34:33Z"
+    }
+  ]
+}
