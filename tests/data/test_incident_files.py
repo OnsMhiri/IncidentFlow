@@ -9,7 +9,7 @@ import pytest
 
 from agents.schemas import Alert
 
-DATA = Path(__file__).parent.parent / "data"
+DATA = Path(__file__).resolve().parents[2] / "data"
 INCIDENTS = sorted(p for p in (DATA / "incidents").iterdir() if p.is_dir())
 FILES = ["alert", "pod_logs", "pod_status", "events", "deployments", "deployment_diffs"]
 

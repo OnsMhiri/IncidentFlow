@@ -77,7 +77,7 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### LLM smoke test
 
-- [ ] One script where the model calls `get_pod_logs` and returns a valid `Finding`
+- [x] One script where the model calls `get_pod_logs` and returns a valid `Finding`
 - [x] Note in the handover which settings were needed to get structured output working
 
 ### Tips for writing scenarios
@@ -91,11 +91,11 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 - [x] All five tool functions work on scenarios 1 to 3
 - [x] `uv run pytest` passes
-- [ ] The LLM called a tool and returned a valid `Finding`
+- [x] The LLM called a tool and returned a valid `Finding`
 
 ### Handover to Person B
 
-- [ ] Everything pushed
+- [x] Everything pushed
 - [x] Handover note written: function names and arguments, how to run the smoke test, anything unfinished
 
 ---
@@ -107,40 +107,41 @@ Five days, two people, **one person per day**. The last day is worked together.
 ### Start of day
 
 - [ ] Read the Day 1 handover, pull, run `uv run pytest` and the smoke test
-- [ ] n8n check (30 minutes, to avoid a surprise on Day 4): a webhook workflow that answers "hello"
-- [ ] Approval check: confirm the chosen channel (email, Telegram or Slack) can send a message and wait for a reply. If it cannot, Day 4 uses two workflows
+- [x] n8n check (30 minutes, to avoid a surprise on Day 4): a webhook workflow that answers "hello"
+- [x] Approval check: confirm the chosen channel (email, Telegram or Slack) can send a message and wait for a reply. If it cannot, Day 4 uses two workflows
+  - Result: **email**. n8n 2.47.7's Send Email (SMTP) and Gmail nodes both have *Send and Wait for Response* with Approve / Disapprove buttons, so Day 4 uses **one workflow**.
 
 ### MCP server
 
-- [ ] Create the MCP server in `mcp_server/server.py` with FastMCP
-- [ ] Register the five functions as MCP tools
-- [ ] Script that lists the tools and calls each one through MCP
+- [x] Create the MCP server in `mcp_server/server.py` with FastMCP
+- [x] Register the five functions as MCP tools
+- [x] Script that lists the tools and calls each one through MCP
 
 ### Evidence and tool access
 
-- [ ] Evidence ledger: wraps every tool call, stores an `Evidence` with a new id (`EV-001`, `EV-002`, and so on), returns the id with the result. Ids come from code, never from the model
-- [ ] Tool filter: gives each agent only its allowed tools (the server exposes all five; the client filters)
-- [ ] Test that an agent cannot call a tool outside its list
+- [x] Evidence ledger: wraps every tool call, stores an `Evidence` with a new id (`EV-001`, `EV-002`, and so on), returns the id with the result. Ids come from code, never from the model
+- [x] Tool filter: gives each agent only its allowed tools (the server exposes all five; the client filters)
+- [x] Test that an agent cannot call a tool outside its list
 
 ### Specialists
 
-- [ ] Log Analyst: instructions, only `get_pod_logs`, returns a `SpecialistReport`
-- [ ] Infrastructure Analyst: instructions, only `get_pod_status` and `get_kubernetes_events`, returns a `SpecialistReport`
-- [ ] Deployment Analyst: instructions, only the two deployment tools, returns a `SpecialistReport`
-- [ ] Run all three on scenario 1 and adjust the instructions until every finding cites an evidence id
-- [ ] The Deployment Analyst marks the `notification-service` deployment as `unrelated`
-- [ ] Run all three on scenario 2
+- [x] Log Analyst: instructions, only `get_pod_logs`, returns a `SpecialistReport`
+- [x] Infrastructure Analyst: instructions, only `get_pod_status` and `get_kubernetes_events`, returns a `SpecialistReport`
+- [x] Deployment Analyst: instructions, only the two deployment tools, returns a `SpecialistReport`
+- [x] Run all three on scenario 1 and adjust the instructions until every finding cites an evidence id
+- [x] The Deployment Analyst marks the `notification-service` deployment as `unrelated`
+- [x] Run all three on scenario 2
 
 ### Day check
 
-- [ ] The MCP server exposes exactly five read-only tools
-- [ ] Each specialist returns a valid `SpecialistReport` for scenarios 1 and 2
-- [ ] Every finding cites at least one evidence id that exists in the ledger
-- [ ] No specialist can reach another specialist's tools
+- [x] The MCP server exposes exactly five read-only tools
+- [x] Each specialist returns a valid `SpecialistReport` for scenarios 1 and 2
+- [x] Every finding cites at least one evidence id that exists in the ledger
+- [x] No specialist can reach another specialist's tools
 
 ### Handover to Person A
 
-- [ ] Everything pushed
+- [x] Everything pushed
 - [ ] Handover note written: how to start the MCP server, how to run one specialist, how the ledger is used, the n8n and approval results, anything unfinished
 
 ---
@@ -193,7 +194,7 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Handover to Person B
 
-- [ ] Everything pushed
+- [x] Everything pushed
 - [ ] Handover note written: the one function to call, how long a run takes, a sample `IncidentReport` saved as JSON, anything unfinished
 
 ---
@@ -242,7 +243,7 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Handover to Day 5
 
-- [ ] Everything pushed
+- [x] Everything pushed
 - [ ] Handover note written: how to start the API, how to import the workflow, how to trigger one run, anything unfinished
 
 ---
