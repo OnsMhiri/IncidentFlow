@@ -142,12 +142,12 @@ def test_rate_limit_is_announced_and_retried(monkeypatch):
     import httpx
     from groq import RateLimitError
 
-    import agents.specialists as specialists
+    import agents.llm as llm
 
     async def no_sleep(_):
         return None
 
-    monkeypatch.setattr(specialists.asyncio, "sleep", no_sleep)
+    monkeypatch.setattr(llm.asyncio, "sleep", no_sleep)
     limited = RateLimitError(
         "rate limited",
         response=httpx.Response(429, headers={"retry-after": "12"}, request=httpx.Request("POST", "https://api.groq.com")),

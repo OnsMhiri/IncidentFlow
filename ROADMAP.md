@@ -141,7 +141,7 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Handover to Person A
 
-- [x] Everything pushed
+- [ ] Everything pushed
 - [ ] Handover note written: how to start the MCP server, how to run one specialist, how the ledger is used, the n8n and approval results, anything unfinished
 
 ---
@@ -194,7 +194,7 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Handover to Person B
 
-- [x] Everything pushed
+- [ ] Everything pushed
 - [ ] Handover note written: the one function to call, how long a run takes, a sample `IncidentReport` saved as JSON, anything unfinished
 
 ---
@@ -243,7 +243,7 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Handover to Day 5
 
-- [x] Everything pushed
+- [ ] Everything pushed
 - [ ] Handover note written: how to start the API, how to import the workflow, how to trigger one run, anything unfinished
 
 ---

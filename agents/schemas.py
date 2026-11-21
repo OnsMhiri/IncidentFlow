@@ -110,3 +110,5 @@ class IncidentReport(BaseModel):
     ruled_out: list[Finding] = []
     recommended_actions: list[str] = []
     evidence: list[Evidence]
+    # The Reviewer's last objections; filled when review_status is "unresolved".
+    reviewer_objections: list[str] = []
