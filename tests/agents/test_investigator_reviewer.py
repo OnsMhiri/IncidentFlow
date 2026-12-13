@@ -101,19 +101,92 @@ def test_follow_up_question_reaches_the_specialist():
     assert "What did dep-4816 change?" in client.requests[0]["messages"][1]["content"]
 
 
-def test_review_view_keeps_the_alerting_pod_and_warnings_and_summarises_healthy_info():
-    from agents.reviewer import review_view
+def logs_evidence(incident_id="INC-001", service="payment-api", evidence_id="EV-001"):
     from mcp_server.tools import get_pod_logs
 
-    lines = get_pod_logs("payment-api", incident_id="INC-001")
-    evidence = [Evidence(id="EV-001", tool="get_pod_logs", arguments={}, collected_by="log_analyst", result=lines)]
-    pods = review_view(evidence, ALERT)[0]["result"]["pods"]
+    lines = get_pod_logs(service, incident_id=incident_id)
+    return lines, Evidence(id=evidence_id, tool="get_pod_logs", arguments={}, collected_by="log_analyst", result=lines)
+
+
+def test_review_view_keeps_the_alerting_pod_and_warnings_and_summarises_healthy_info():
+    from agents.reviewer import review_view
+
+    lines, evidence = logs_evidence()
+    pods = review_view([evidence], ALERT)[0]["result"]["pods"]
+    shown = lambda pod: sum(row[2] for row in pods[pod]["lines"])  # row: first, last, count, level, message
 
     alerting = [l for l in lines if l["pod"] == ALERT.pod]
-    assert len(pods[ALERT.pod]["lines"]) == len(alerting)
+    assert shown(ALERT.pod) == len(alerting)  # every line of the alerting pod is accounted for
     assert "info_lines_summarised" not in pods[ALERT.pod]
     others = [l for l in lines if l["pod"] != ALERT.pod]
-    kept = sum(len(p["lines"]) for name, p in pods.items() if name != ALERT.pod)
+    kept = sum(shown(name) for name in pods if name != ALERT.pod)
     summarised = sum(p.get("info_lines_summarised", {}).get("count", 0) for p in pods.values())
     assert kept == sum(l["level"] != "INFO" for l in others)
     assert kept + summarised == len(others)
+
+
+def test_review_view_shows_a_crash_loop_line_once_with_count_and_first_and_last_time():
+    from agents.reviewer import review_view
+
+    lines, evidence = logs_evidence()
+    fatal = [l for l in lines if l["pod"] == ALERT.pod and l["level"] == "FATAL"]
+    assert len(fatal) > 1  # the scenario is a crash loop
+    rows = review_view([evidence], ALERT)[0]["result"]["pods"][ALERT.pod]["lines"]
+    assert [r for r in rows if r[3] == "FATAL"] == [
+        [fatal[0]["timestamp"], fatal[-1]["timestamp"], len(fatal), "FATAL", fatal[0]["message"]]
+    ]
+
+
+def diff(evidence_id, deployment_id, result):
+    return Evidence(id=evidence_id, tool="get_deployment_diff", arguments={"deployment_id": deployment_id},
+                    collected_by="deployment_analyst", result=result)
+
+
+def test_review_view_does_not_repeat_a_result_it_already_showed():
+    from agents.reviewer import review_view
+
+    change = {"changes": [{"key": "PSP_API_URL", "after": None}]}
+    view = review_view([diff("EV-001", "dep-4816", change), diff("EV-002", "dep-4817", {"changes": []}),
+                        diff("EV-003", "dep-4816", change)], ALERT)
+    assert view[0]["result"] == change and "result" in view[1]
+    assert view[2] == {"id": "EV-003", "tool": "get_deployment_diff", "arguments": {"deployment_id": "dep-4816"},
+                       "same_result_as": "EV-001"}
+
+
+def test_review_view_over_budget_hides_only_results_the_investigator_did_not_cite():
+    from agents.reviewer import HIDDEN, review_view, size
+
+    big, small = {"text": "x" * 3000}, {"text": "y" * 100}
+    evidence = [diff("EV-001", "a", big), diff("EV-002", "b", {"text": "z" * 2000}), diff("EV-003", "c", small),
+                diff("EV-004", "a", big)]
+    full = review_view(evidence, ALERT)
+    assert all(v.get("result") != HIDDEN for v in full)  # no budget, nothing hidden
+
+    # EV-004 is cited and repeats EV-001, so EV-001 must stay readable; EV-002 is the largest uncited.
+    view = review_view(evidence, ALERT, cited={"EV-004"}, max_chars=size(full) - 1)
+    assert [v.get("result") == HIDDEN for v in view] == [False, True, False, False]
+    assert view[0]["result"] == big and view[3]["same_result_as"] == "EV-001"
+
+
+@pytest.mark.parametrize("incident_id", ["INC-001", "INC-002", "INC-003"])
+def test_reviewer_request_fits_the_groq_limit_with_every_tool_result_and_repeats(incident_id):
+    """The request that failed for real: all the evidence, a follow-up that repeats
+    two tool calls, and a long Investigator answer."""
+    from agents.reviewer import HIDDEN, MAX_PROMPT_CHARS, build_messages
+    from agents.schemas import Alert
+    from mcp_server import tools
+
+    alert = Alert.model_validate(tools.get_alert(incident_id))
+    history = tools.get_deployment_history(incident_id=incident_id)
+    calls = [("get_deployment_history", {}), ("get_pod_status", {"namespace": alert.namespace, "pod_name": alert.pod}),
+             ("get_pod_logs", {"service": alert.service}), ("get_kubernetes_events", {"namespace": alert.namespace})]
+    calls += [("get_deployment_diff", {"deployment_id": d["deployment_id"]}) for d in history]
+    calls += [calls[0], calls[4]]
+    evidence = [Evidence(id=f"EV-{n:03d}", tool=tool, arguments=args, collected_by="deployment_analyst",
+                         result=getattr(tools, tool)(incident_id=incident_id, **args))
+                for n, (tool, args) in enumerate(calls, start=1)]
+    out = InvestigatorOutput.model_validate(output() | {"reasoning": "because " * 250})
+
+    messages = build_messages(alert, out, evidence)
+    assert sum(len(m["content"]) for m in messages) <= MAX_PROMPT_CHARS
+    assert HIDDEN not in messages[1]["content"]  # and nothing had to be hidden to get there

@@ -156,40 +156,40 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### Graph skeleton
 
-- [ ] Define the shared state: alert, findings, evidence ledger, current Investigator output, last Reviewer verdict, round counter
-- [ ] Make findings and evidence append to a list, so parallel specialists do not overwrite each other
-- [ ] Build the graph with stub nodes that return fixed answers, and run it end to end
-- [ ] Plug in the three real specialists, running in parallel
+- [x] Define the shared state: alert, findings, evidence ledger, current Investigator output, last Reviewer verdict, round counter
+- [x] Make findings and evidence append to a list, so parallel specialists do not overwrite each other
+- [x] Build the graph with stub nodes that return fixed answers, and run it end to end
+- [x] Plug in the three real specialists, running in parallel
 
 ### Investigator
 
-- [ ] Write the Investigator: reads findings only, returns an `InvestigatorOutput`
-- [ ] Instructions tell it when to ask for more evidence instead of guessing
-- [ ] Routing: if `evidence_requests` is not empty, go to the named specialist, then back to the Investigator
-- [ ] Limit evidence requests (suggested: 3 per investigation) so the loop always ends
+- [x] Write the Investigator: reads findings only, returns an `InvestigatorOutput`
+- [x] Instructions tell it when to ask for more evidence instead of guessing
+- [x] Routing: if `evidence_requests` is not empty, go to the named specialist, then back to the Investigator
+- [x] Limit evidence requests (suggested: 3 per investigation) so the loop always ends
 - [ ] On scenario 1 it asks for the diff of `dep-4816`
 
 ### Reviewer
 
-- [ ] Write the Reviewer: reads the evidence ledger and the Investigator's reasoning, returns a `ReviewerVerdict`
-- [ ] Give it a checklist: every claim cites evidence, the timeline is consistent, the false leads are ruled out
-- [ ] Routing: approved goes to the report; rejected goes back to the Investigator with the objection
-- [ ] Stop after 3 rejections with `review_status` set to `unresolved`
-- [ ] Plain-Python check that every cited evidence id exists; a missing id counts as a rejection
+- [x] Write the Reviewer: reads the evidence ledger and the Investigator's reasoning, returns a `ReviewerVerdict`
+- [x] Give it a checklist: every claim cites evidence, the timeline is consistent, the false leads are ruled out
+- [x] Routing: approved goes to the report; rejected goes back to the Investigator with the objection
+- [x] Stop after 3 rejections with `review_status` set to `unresolved`
+- [x] Plain-Python check that every cited evidence id exists; a missing id counts as a rejection
 - [ ] Feed it a deliberately wrong diagnosis: it must reject
 
 ### Report
 
-- [ ] Build the final `IncidentReport` from the state
-- [ ] One function that takes an `Alert` and returns an `IncidentReport` (Day 4 calls this)
+- [x] Build the final `IncidentReport` from the state
+- [x] One function that takes an `Alert` and returns an `IncidentReport` (Day 4 calls this)
 - [ ] Run scenarios 1 and 2 end to end and print the state after every step
 
 ### Day check
 
-- [ ] The graph runs from alert to `IncidentReport` on two scenarios
-- [ ] The evidence request loop works and stops
-- [ ] The review loop works and stops at 3 rounds
-- [ ] An invented evidence id is caught by code
+- [x] The graph runs from alert to `IncidentReport` on two scenarios
+- [x] The evidence request loop works and stops
+- [x] The review loop works and stops at 3 rounds
+- [x] An invented evidence id is caught by code
 - [ ] At least one run where the Reviewer rejects and the Investigator changes its answer
 
 ### Handover to Person B
@@ -209,12 +209,15 @@ Five days, two people, **one person per day**. The last day is worked together.
 
 ### API
 
-- [ ] FastAPI app in `backend/main.py` with `POST /api/incidents/investigate`
-- [ ] Validate the request with the `Alert` schema and return a clear error for a bad alert
-- [ ] Run the graph and return the `IncidentReport`
-- [ ] `GET /health` endpoint
-- [ ] Test with `curl` using `data/incidents/incident_001/alert.json`
-- [ ] Automated test of the endpoint
+- [x] FastAPI app in `backend/main.py` with `POST /api/incidents/investigate`
+- [x] Validate the request with the `Alert` schema and return a clear error for a bad alert
+- [x] Run the graph and return the `IncidentReport`
+- [x] `GET /health` endpoint
+- [x] Test with `curl` using `data/incidents/incident_001/alert.json`
+- [x] Automated test of the endpoint
+  - Start it with `uv run uvicorn backend.main:app --host 0.0.0.0 --port 8000` (`0.0.0.0` so n8n in Docker can reach it).
+  - Result: scenarios 1 and 2 both returned an approved report with the right cause. One run takes **4 to 5 minutes** on Groq's free tier (mostly waiting on the rate limit), so set the n8n HTTP Request timeout to 10 minutes.
+  - Errors are JSON with a `detail` sentence: 422 bad alert (plus `problems`, one per field), 404 unknown incident, 503 LLM not usable, 502 investigation failed.
 
 ### n8n workflow
 
