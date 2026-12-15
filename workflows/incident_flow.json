@@ -1,0 +1,746 @@
+{
+  "id": "IncidentFlowMain",
+  "name": "IncidentFlow: alert, investigation, human approval, GitHub issue",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "incident",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Alert webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        300
+      ],
+      "id": "n-alert-webhook",
+      "webhookId": "incidentflow-alert"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Accepts IncidentFlow's own alert, or a Prometheus Alertmanager webhook.\n// Decides the HTTP answer: 202 accepted, 401 wrong token, 422 bad alert.\nconst req = $input.first().json;\nconst headers = req.headers || {};\nlet body = req.body || {};\n\nif (Array.isArray(body.alerts) && body.alerts.length) {\n  const a = body.alerts.find((x) => x.status !== 'resolved') || body.alerts[0];\n  const labels = a.labels || {};\n  const notes = a.annotations || {};\n  body = {\n    incident_id: labels.incident_id || notes.incident_id,\n    service: labels.service || labels.deployment || labels.app,\n    namespace: labels.namespace,\n    pod: labels.pod,\n    alert: labels.alertname,\n    severity: labels.severity,\n    fired_at: a.startsAt,\n  };\n}\n\nconst fields = ['incident_id', 'service', 'namespace', 'pod', 'alert', 'severity', 'fired_at'];\nconst problems = fields\n  .filter((f) => typeof body[f] !== 'string' || !body[f].trim())\n  .map((f) => `${f}: missing or empty`);\nif (typeof body.fired_at === 'string' && body.fired_at && isNaN(Date.parse(body.fired_at))) {\n  problems.push('fired_at: not a date');\n}\n\nconst expected = $env.ALERT_WEBHOOK_TOKEN || '';\nconst authorized = !expected || headers['x-incidentflow-token'] === expected;\n\nlet status = 202;\nlet response;\nif (!authorized) {\n  status = 401;\n  response = { detail: 'Missing or wrong x-incidentflow-token header.' };\n} else if (problems.length) {\n  status = 422;\n  response = { detail: 'The alert is not valid.', problems };\n} else {\n  response = {\n    detail: 'Investigation started. The report will be emailed for approval in a few minutes.',\n    incident_id: body.incident_id,\n  };\n}\n\nconst alert = Object.fromEntries(fields.map((f) => [f, body[f]]));\nreturn [{ json: { status, response, alert } }];\n"
+      },
+      "name": "Check alert",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "id": "n-check-alert"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": 202,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Alert accepted?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        440,
+        300
+      ],
+      "id": "n-alert-accepted"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.response) }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "name": "Reply 202 accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        300
+      ],
+      "id": "n-reply-202-accepted"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json.response) }}",
+        "options": {
+          "responseCode": "={{ $json.status }}"
+        }
+      },
+      "name": "Reply with error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        660,
+        480
+      ],
+      "id": "n-reply-with-error"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.INCIDENTFLOW_API_URL || 'http://host.docker.internal:8000') }}/api/incidents/investigate",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($('Check alert').first().json.alert) }}",
+        "options": {
+          "timeout": 900000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Run investigation",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        300
+      ],
+      "id": "n-run-investigation",
+      "onError": "continueRegularOutput",
+      "notes": "An investigation takes 4 to 5 minutes on Groq's free tier: the timeout is 15 minutes."
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 200,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Report received?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1100,
+        300
+      ],
+      "id": "n-report-received"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Turns the IncidentReport into an approval email (HTML) and a GitHub issue (Markdown).\nconst r = $input.first().json.body;\nconst resume = $execution.resumeUrl;\nconst sep = resume.includes('?') ? '&' : '?'; // n8n signs resume links with ?signature=\nconst esc = (s) => String(s ?? '').replace(/[&<>\"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;' }[c]));\nconst ids = (list) => (list || []).join(', ');\n\nconst approved = r.review_status === 'approved';\nconst cause = r.root_cause || 'No root cause the Reviewer could accept.';\nconst top = (r.hypotheses || [])[0];\n\n// ---------- HTML email ----------\nconst li = (items, fn) => items && items.length ? `<ul>${items.map((x) => `<li>${fn(x)}</li>`).join('')}</ul>` : '<p><i>None.</i></p>';\nconst fact = (f) => `${esc(f.statement)} <code>${esc(ids(f.evidence_ids))}</code>`;\nconst btn = (label, href, color) =>\n  `<a href=\"${href}\" style=\"display:inline-block;padding:10px 18px;margin-right:8px;border-radius:6px;background:${color};color:#fff;text-decoration:none;font-weight:600\">${label}</a>`;\n\nconst html = `\n<div style=\"font-family:system-ui,sans-serif;max-width:720px;line-height:1.45\">\n  <h2 style=\"margin-bottom:4px\">${esc(r.incident_id)}: ${esc(r.service)} (${esc(r.severity)})</h2>\n  <p style=\"margin-top:0;color:#555\">Namespace <code>${esc(r.namespace)}</code> &middot; Reviewer:\n    <b style=\"color:${approved ? '#1a7f37' : '#bf8700'}\">${esc(r.review_status)}</b> after ${r.review_rounds} round(s)</p>\n  <h3>Root cause</h3>\n  <p>${esc(cause)}${top ? ` <i>(confidence: ${esc(top.confidence)}, evidence <code>${esc(ids(top.supporting_evidence_ids))}</code>)</i>` : ''}</p>\n  ${approved ? '' : `<h3>Reviewer objections</h3>${li(r.reviewer_objections, esc)}`}\n  <h3>Confirmed facts</h3>${li(r.confirmed_facts, fact)}\n  <h3>Ruled out</h3>${li(r.ruled_out, fact)}\n  <h3>Recommended actions</h3>${li(r.recommended_actions, esc)}\n  <p style=\"color:#555\">${(r.evidence || []).length} pieces of evidence collected. The agents are read-only: nothing was changed in the cluster.</p>\n  <hr>\n  <p><b>Open a GitHub issue for this incident?</b></p>\n  <p>${btn('Approve and open issue', resume + sep + 'decision=approve', '#1a7f37')}${btn('Reject', resume + sep + 'decision=reject', '#cf222e')}</p>\n  <p style=\"color:#888;font-size:12px\">These links expire after 24 hours.</p>\n</div>`;\n\n// ---------- Markdown issue ----------\nconst mdList = (items, fn) => items && items.length ? items.map((x) => `- ${fn(x)}`).join('\\n') : '_None._';\nconst mdFact = (f) => `${f.statement} (${ids(f.evidence_ids)})`;\nconst evidence = (r.evidence || [])\n  .map((e) => `| ${e.id} | \\`${e.tool}\\` | ${e.collected_by} | \\`${JSON.stringify(e.arguments).replace(/\\|/g, '\\\\|')}\\` |`)\n  .join('\\n');\n\nlet markdown = `## Root cause\n\n${cause}${top ? `\\n\\nConfidence: **${top.confidence}**. Supporting evidence: ${ids(top.supporting_evidence_ids)}.` : ''}\n\n| Field | Value |\n|---|---|\n| Incident | ${r.incident_id} |\n| Service | \\`${r.service}\\` in \\`${r.namespace}\\` |\n| Severity | ${r.severity} |\n| Reviewer | ${r.review_status} after ${r.review_rounds} round(s) |\n${approved ? '' : `\\n## Reviewer objections\\n\\n${mdList(r.reviewer_objections, (x) => x)}\\n`}\n## Confirmed facts\n\n${mdList(r.confirmed_facts, mdFact)}\n\n## Ruled out\n\n${mdList(r.ruled_out, mdFact)}\n\n## Recommended actions\n\n${mdList(r.recommended_actions, (x) => `[ ] ${x}`)}\n\n<details><summary>Evidence (${(r.evidence || []).length})</summary>\n\n| Id | Tool | Collected by | Arguments |\n|---|---|---|---|\n${evidence}\n\n</details>\n\n---\n_Investigated by IncidentFlow's agents and approved by a human in n8n._`;\n\nif (markdown.length > 60000) markdown = markdown.slice(0, 60000) + '\\n\\n_(truncated)_';\n\nconst title = `[${r.severity}] ${r.incident_id} ${r.service}: ${(r.root_cause || 'root cause unresolved').slice(0, 160)}`;\nconst labels = ['incident', `severity:${r.severity}`, approved ? 'reviewer:approved' : 'reviewer:unresolved'];\n\nreturn [{ json: { report: r, html, markdown, title, labels, subject: `[IncidentFlow] Approve? ${r.incident_id} ${r.service}: ${r.review_status}` } }];\n"
+      },
+      "name": "Format report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1320,
+        300
+      ],
+      "id": "n-format-report"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM || 'incidentflow@localhost' }}",
+        "toEmail": "={{ $env.APPROVER_EMAIL || 'oncall@example.com' }}",
+        "subject": "={{ $json.subject }}",
+        "emailFormat": "html",
+        "html": "={{ $json.html }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Email report for approval",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1540,
+        300
+      ],
+      "id": "n-email-report-for-approval",
+      "credentials": {
+        "smtp": {
+          "id": "IncFlowSmtp00001",
+          "name": "Mailpit SMTP (local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resume": "webhook",
+        "httpMethod": "GET",
+        "responseMode": "responseNode",
+        "limitWaitTime": true,
+        "limitType": "afterTimeInterval",
+        "resumeAmount": 24,
+        "resumeUnit": "hours",
+        "options": {}
+      },
+      "name": "Wait for decision",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1760,
+        300
+      ],
+      "id": "n-wait-for-decision",
+      "webhookId": "incidentflow-decision"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d1",
+                    "leftValue": "={{ $json.query?.decision }}",
+                    "rightValue": "approve",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "approve"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": false,
+                  "leftValue": "",
+                  "typeValidation": "loose",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "d2",
+                    "leftValue": "={{ $json.query?.decision }}",
+                    "rightValue": "reject",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "reject"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra",
+          "renameFallbackOutput": "no decision"
+        }
+      },
+      "name": "Decision",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        1980,
+        300
+      ],
+      "id": "n-decision"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ ($env.GITHUB_API_URL || 'https://api.github.com') }}/repos/{{ $env.GITHUB_REPO }}/issues",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": "=Bearer {{ $env.GITHUB_TOKEN }}"
+            },
+            {
+              "name": "Accept",
+              "value": "application/vnd.github+json"
+            },
+            {
+              "name": "X-GitHub-Api-Version",
+              "value": "2022-11-28"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ title: $('Format report').first().json.title, body: $('Format report').first().json.markdown, labels: $('Format report').first().json.labels }) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true
+            }
+          }
+        }
+      },
+      "name": "Create GitHub issue",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2200,
+        300
+      ],
+      "id": "n-create-github-issue",
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c1",
+              "leftValue": "={{ $json.statusCode }}",
+              "rightValue": 201,
+              "operator": {
+                "type": "number",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "name": "Issue created?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2420,
+        300
+      ],
+      "id": "n-issue-created"
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>IncidentFlow</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1f2328\"><main style=\"background:#fff;border:1px solid #d0d7de;border-radius:14px;padding:36px 40px;max-width:520px;box-shadow:0 8px 24px rgba(140,149,159,.2);border-top:6px solid #1a7f37\"><div style=\"font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#656d76\">IncidentFlow</div><h1 style=\"margin:6px 0 12px;font-size:26px;color:#1a7f37\">Approved</h1><p style=\"margin:0;font-size:16px;line-height:1.55\">GitHub issue <a style=\"color:#0969da;font-weight:600\" href=\"{{ $json.body.html_url }}\">#{{ $json.body.number }}</a> was opened for <b>{{ $('Format report').first().json.report.incident_id }}</b> ({{ $('Format report').first().json.report.service }}).</p><p style=\"margin:22px 0 0;font-size:13px;color:#656d76\">You can close this tab.</p></main></body>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "content-type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Show issue link",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        300
+      ],
+      "id": "n-show-issue-link"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM || 'incidentflow@localhost' }}",
+        "toEmail": "={{ $env.APPROVER_EMAIL || 'oncall@example.com' }}",
+        "subject": "=[IncidentFlow] Issue #{{ $('Create GitHub issue').first().json.body.number }} opened for {{ $('Format report').first().json.report.incident_id }}",
+        "emailFormat": "html",
+        "html": "=<p>The report for <b>{{ $('Format report').first().json.report.incident_id }}</b> was approved.</p><p>GitHub issue: <a href=\"{{ $('Create GitHub issue').first().json.body.html_url }}\">{{ $('Create GitHub issue').first().json.body.html_url }}</a></p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Email issue link",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2860,
+        300
+      ],
+      "id": "n-email-issue-link",
+      "credentials": {
+        "smtp": {
+          "id": "IncFlowSmtp00001",
+          "name": "Mailpit SMTP (local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>IncidentFlow</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1f2328\"><main style=\"background:#fff;border:1px solid #d0d7de;border-radius:14px;padding:36px 40px;max-width:520px;box-shadow:0 8px 24px rgba(140,149,159,.2);border-top:6px solid #cf222e\"><div style=\"font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#656d76\">IncidentFlow</div><h1 style=\"margin:6px 0 12px;font-size:26px;color:#cf222e\">Approved, but the issue was not created</h1><p style=\"margin:0;font-size:16px;line-height:1.55\">GitHub answered HTTP {{ $json.statusCode }}: {{ $json.body.message || $json.error?.message || 'no message' }}. Check GITHUB_TOKEN and GITHUB_REPO in .env, restart n8n, then retry the execution in n8n.</p><p style=\"margin:22px 0 0;font-size:13px;color:#656d76\">You can close this tab.</p></main></body>",
+        "options": {
+          "responseCode": 502,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "content-type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Show GitHub error",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2640,
+        480
+      ],
+      "id": "n-show-github-error"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM || 'incidentflow@localhost' }}",
+        "toEmail": "={{ $env.APPROVER_EMAIL || 'oncall@example.com' }}",
+        "subject": "=[IncidentFlow] Could not open the issue for {{ $('Format report').first().json.report.incident_id }}",
+        "emailFormat": "html",
+        "html": "=<p>The report was approved but GitHub answered HTTP {{ $('Create GitHub issue').first().json.statusCode }}: {{ $('Create GitHub issue').first().json.body.message || 'no message' }}.</p><p>Check GITHUB_TOKEN and GITHUB_REPO in .env.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Email GitHub error",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2860,
+        480
+      ],
+      "id": "n-email-github-error",
+      "credentials": {
+        "smtp": {
+          "id": "IncFlowSmtp00001",
+          "name": "Mailpit SMTP (local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "respondWith": "text",
+        "responseBody": "=<!doctype html><meta charset=utf-8><meta name=viewport content=\"width=device-width\"><title>IncidentFlow</title><body style=\"margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f8fa;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#1f2328\"><main style=\"background:#fff;border:1px solid #d0d7de;border-radius:14px;padding:36px 40px;max-width:520px;box-shadow:0 8px 24px rgba(140,149,159,.2);border-top:6px solid #656d76\"><div style=\"font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#656d76\">IncidentFlow</div><h1 style=\"margin:6px 0 12px;font-size:26px;color:#656d76\">Rejected</h1><p style=\"margin:0;font-size:16px;line-height:1.55\">No issue was opened for <b>{{ $('Format report').first().json.report.incident_id }}</b>.</p><p style=\"margin:22px 0 0;font-size:13px;color:#656d76\">You can close this tab.</p></main></body>",
+        "options": {
+          "responseCode": 200,
+          "responseHeaders": {
+            "entries": [
+              {
+                "name": "content-type",
+                "value": "text/html; charset=utf-8"
+              }
+            ]
+          }
+        }
+      },
+      "name": "Show rejected",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        2200,
+        480
+      ],
+      "id": "n-show-rejected"
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM || 'incidentflow@localhost' }}",
+        "toEmail": "={{ $env.APPROVER_EMAIL || 'oncall@example.com' }}",
+        "subject": "=[IncidentFlow] No decision for {{ $('Format report').first().json.report.incident_id }}",
+        "emailFormat": "html",
+        "html": "=<p>Nobody approved or rejected the report for <b>{{ $('Format report').first().json.report.incident_id }}</b> within 24 hours, so no issue was opened.</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Email no decision",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        2200,
+        640
+      ],
+      "id": "n-email-no-decision",
+      "credentials": {
+        "smtp": {
+          "id": "IncFlowSmtp00001",
+          "name": "Mailpit SMTP (local)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fromEmail": "={{ $env.ALERT_EMAIL_FROM || 'incidentflow@localhost' }}",
+        "toEmail": "={{ $env.APPROVER_EMAIL || 'oncall@example.com' }}",
+        "subject": "=[IncidentFlow] Investigation failed for {{ $('Check alert').first().json.alert.incident_id }}",
+        "emailFormat": "html",
+        "html": "=<p>The investigation of <b>{{ $('Check alert').first().json.alert.incident_id }}</b> ({{ $('Check alert').first().json.alert.alert }} on <code>{{ $('Check alert').first().json.alert.pod }}</code>) did not return a report.</p><p>API answer: HTTP {{ $json.statusCode || 'none' }}: {{ $json.body?.detail || $json.error?.message || 'the API could not be reached' }}</p><p>Is the API running with <code>--host 0.0.0.0 --port 8000</code>?</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Email investigation failed",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "position": [
+        1320,
+        480
+      ],
+      "id": "n-email-investigation-failed",
+      "credentials": {
+        "smtp": {
+          "id": "IncFlowSmtp00001",
+          "name": "Mailpit SMTP (local)"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Alert webhook": {
+      "main": [
+        [
+          {
+            "node": "Check alert",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check alert": {
+      "main": [
+        [
+          {
+            "node": "Alert accepted?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Alert accepted?": {
+      "main": [
+        [
+          {
+            "node": "Reply 202 accepted",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply with error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply 202 accepted": {
+      "main": [
+        [
+          {
+            "node": "Run investigation",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run investigation": {
+      "main": [
+        [
+          {
+            "node": "Report received?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Report received?": {
+      "main": [
+        [
+          {
+            "node": "Format report",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email investigation failed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format report": {
+      "main": [
+        [
+          {
+            "node": "Email report for approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email report for approval": {
+      "main": [
+        [
+          {
+            "node": "Wait for decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait for decision": {
+      "main": [
+        [
+          {
+            "node": "Decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Decision": {
+      "main": [
+        [
+          {
+            "node": "Create GitHub issue",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show rejected",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Email no decision",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create GitHub issue": {
+      "main": [
+        [
+          {
+            "node": "Issue created?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Issue created?": {
+      "main": [
+        [
+          {
+            "node": "Show issue link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show GitHub error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show issue link": {
+      "main": [
+        [
+          {
+            "node": "Email issue link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Show GitHub error": {
+      "main": [
+        [
+          {
+            "node": "Email GitHub error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "active": false,
+  "pinData": {},
+  "tags": []
+}

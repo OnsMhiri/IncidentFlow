@@ -1,22 +1,68 @@
+# n8n with the IncidentFlow workflow already imported and published, plus
+# Mailpit, a local mailbox that catches the approval emails.
+#
+#   docker compose up -d
+#   n8n editor:     http://localhost:5678
+#   Mailpit inbox:  http://localhost:8025
+#
+# The FastAPI app runs on your machine, not in Docker:
+#   uv run uvicorn backend.main:app --host 0.0.0.0 --port 8000
+
+x-n8n-env: &n8n-env
+  N8N_HOST: localhost
+  N8N_PORT: "5678"
+  N8N_PROTOCOL: http
+  WEBHOOK_URL: http://localhost:5678/
+  GENERIC_TIMEZONE: UTC
+  N8N_DIAGNOSTICS_ENABLED: "false"
+  # the workflow reads its settings from the variables below
+  N8N_BLOCK_ENV_ACCESS_IN_NODE: "false"
+  INCIDENTFLOW_API_URL: ${INCIDENTFLOW_API_URL:-http://host.docker.internal:8000}
+  APPROVER_EMAIL: ${APPROVER_EMAIL:-oncall@example.com}
+  ALERT_EMAIL_FROM: ${ALERT_EMAIL_FROM:-incidentflow@localhost}
+  ALERT_WEBHOOK_TOKEN: ${ALERT_WEBHOOK_TOKEN:-}
+  GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+  GITHUB_REPO: ${GITHUB_REPO:-}
+  GITHUB_API_URL: ${GITHUB_API_URL:-https://api.github.com}
+
 services:
+  # Runs once at every start: loads workflows/ into n8n, then exits.
+  # Edit the workflow in this folder (or export it from the editor) and restart.
+  n8n-import:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: incidentflow-n8n-import
+    entrypoint: /bin/sh
+    command: /workflows/import.sh
+    environment: *n8n-env
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./workflows:/workflows:ro
+
   n8n:
     image: docker.n8n.io/n8nio/n8n:latest
     container_name: incidentflow-n8n
     restart: unless-stopped
+    depends_on:
+      n8n-import:
+        condition: service_completed_successfully
+      mailpit:
+        condition: service_started
     ports:
       - "5678:5678"
-    environment:
-      - N8N_HOST=localhost
-      - N8N_PORT=5678
-      - N8N_PROTOCOL=http
-      - WEBHOOK_URL=http://localhost:5678/
-      - GENERIC_TIMEZONE=UTC
+    environment: *n8n-env
     extra_hosts:
-      # lets n8n call the FastAPI app running on your machine:
-      # use http://host.docker.internal:8000 inside n8n, not localhost
+      # lets n8n call the FastAPI app running on your machine
       - "host.docker.internal:host-gateway"
     volumes:
       - n8n_data:/home/node/.n8n
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: incidentflow-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"   # web inbox
+      - "1025:1025"   # SMTP
 
 volumes:
   n8n_data:
